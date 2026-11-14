@@ -55,7 +55,7 @@ def th_gui_download_models_from_ddn(r):
 
 
     # nicely, record structured log (sl)
-    ts = datetime.datetime.now().strftime('%Y%m%d')
+    ts = datetime.datetime.now().strftime('%Y%m')
     path_out_sl = f'/tmp/sl_aws_{ts}.log'
     # you can easily sum all the AWS-cp sizes like this
     # $ cat <logfile> | cut -d ',' -f 3 | awk '{sum += $1} END {print sum}'
