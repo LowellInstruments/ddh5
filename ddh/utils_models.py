@@ -65,7 +65,7 @@ def th_gui_download_models_from_ddn(r):
     # get DTM map from DDN
     t = 5
     if not os.path.exists(fg_dtm):
-        bn = os.path.basesname(fg_dtm)
+        bn = os.path.basename(fg_dtm)
         lg.a(f"requesting today's DTM model file {bn}")
         url = f'http://{addr_ddn_api}:{port_ddn_api}/dtm?t={now}&deg={deg}'
         try:
@@ -82,7 +82,7 @@ def th_gui_download_models_from_ddn(r):
 
     # get GOM map from DDN
     if not os.path.exists(fg_gom):
-        bn = os.path.basesname(fg_gom)
+        bn = os.path.basename(fg_gom)
         lg.a(f"requesting today's GOM model file {bn}")
         url = f'http://{addr_ddn_api}:{port_ddn_api}/gom?t={now}&deg={deg}'
         try:
@@ -99,7 +99,7 @@ def th_gui_download_models_from_ddn(r):
 
     # get MAB map from DDN
     if not os.path.exists(fg_mab):
-        bn = os.path.basesname(fg_mab)
+        bn = os.path.basename(fg_mab)
         lg.a(f"requesting today's MAB model file {bn}")
         url = f'http://{addr_ddn_api}:{port_ddn_api}/mab?t={now}&deg={deg}'
         try:

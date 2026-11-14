@@ -293,3 +293,7 @@
 6.0.16  11/13/26
 
     API was not running and was creating cell data usage because of constant reboot
+
+6.0.17  11/14/26
+
+    fixed some typos
