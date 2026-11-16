@@ -1,13 +1,14 @@
-import datetime
-import os
+from ddh.sl_cell_data import (
+    add_download_to_cell_data_log,
+    add_upload_to_cell_data_log
+)
+
+
 
 
 def main(p):
-    bn = os.path.basename(p)
-    ts = datetime.datetime.now().strftime('%Y%m%d')
-    path_out_sl = f'/tmp/sl_aws_{ts}.log'
-    with open(path_out_sl, 'a') as f_out_sl:
-        f_out_sl.write(f'{bn},{os.path.getsize(p)}\n')
+    add_download_to_cell_data_log(p)
+    add_upload_to_cell_data_log(p)
 
 
 

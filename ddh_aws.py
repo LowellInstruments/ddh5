@@ -10,6 +10,7 @@ import redis
 import subprocess as sp
 from ddh.emolt import ddh_this_box_has_grouped_s3_uplink
 from ddh.notifications_v2 import notify_error_sw_aws_s3
+from ddh.sl_cell_data import add_upload_to_cell_data_log
 from ddh_net import ddh_net_calculate_via
 from ddh_sqs import ddh_aws_sqs
 
@@ -358,14 +359,8 @@ def _ddh_aws(ignore_gui):
                 if error_aws_copy:
                     break
 
-
-                # went nicely, record structured log (sl)
-                ts = datetime.datetime.now().strftime('%Y%m%d')
-                path_out_sl = f'/tmp/sl_aws_{ts}.log'
-                with open(path_out_sl, 'a') as f_out_sl:
-                    f_out_sl.write(f'UPLOAD,{bn},{os.path.getsize(p)}\n')
-                    # you can easily sum all the AWS-cp sizes like this
-                    # $ cat <logfile> | cut -d ',' -f 3 | awk '{sum += $1} END {print sum}'
+                # went nicely, add to data cell statistics
+                add_upload_to_cell_data_log(p)
 
 
                 # SYM: delete the link once file uploaded

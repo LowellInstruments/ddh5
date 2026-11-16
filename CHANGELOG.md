@@ -297,3 +297,8 @@
 6.0.17  11/14/26
 
     fixed some typos
+
+6.0.18  11/16/26
+
+    sl_cell_data.py -> implemented data cell costs structured log
+

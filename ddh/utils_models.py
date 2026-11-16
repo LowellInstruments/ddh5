@@ -5,6 +5,7 @@ import time
 import requests
 from PyQt6.QtGui import QMovie
 from ddh.preferences import preferences_get_models_index
+from ddh.sl_cell_data import add_download_to_cell_data_log
 from utils.ddh_common import (
     ddh_get_path_to_folder_gui_res, linux_is_rpi,
 )
@@ -54,14 +55,6 @@ def th_gui_download_models_from_ddn(r):
     # -----------------------------------------------
 
 
-    # nicely, record structured log (sl)
-    ts = datetime.datetime.now().strftime('%Y%m')
-    path_out_sl = f'/tmp/sl_aws_{ts}.log'
-    # you can easily sum all the AWS-cp sizes like this
-    # $ cat <logfile> | cut -d ',' -f 3 | awk '{sum += $1} END {print sum}'
-
-
-
     # get DTM map from DDN
     t = 5
     if not os.path.exists(fg_dtm):
@@ -73,11 +66,11 @@ def th_gui_download_models_from_ddn(r):
             rsp.raise_for_status()
             with open(fg_dtm, 'wb') as f:
                 f.write(rsp.content)
-            with open(path_out_sl, 'a') as f_out_sl:
-                f_out_sl.write(f'DOWNLOAD,{bn},{len(rsp.content)}\n')
+            add_download_to_cell_data_log(fg_dtm)
 
         except (Exception,) as err:
             lg.a(f'error, DTM models request -> {err}')
+
 
 
     # get GOM map from DDN
@@ -90,11 +83,11 @@ def th_gui_download_models_from_ddn(r):
             rsp.raise_for_status()
             with open(fg_gom, 'wb') as f:
                 f.write(rsp.content)
-            with open(path_out_sl, 'a') as f_out_sl:
-                f_out_sl.write(f'DOWNLOAD,{bn},{len(rsp.content)}\n')
+            add_download_to_cell_data_log(fg_gom)
 
         except (Exception,) as err:
             lg.a(f'error, GOM models request -> {err}')
+
 
 
     # get MAB map from DDN
@@ -107,8 +100,7 @@ def th_gui_download_models_from_ddn(r):
             rsp.raise_for_status()
             with open(fg_mab, 'wb') as f:
                 f.write(rsp.content)
-            with open(path_out_sl, 'a') as f_out_sl:
-                f_out_sl.write(f'DOWNLOAD,{bn},{len(rsp.content)}\n')
+            add_download_to_cell_data_log(fg_mab)
 
         except (Exception,) as err:
             lg.a(f'error, MAB models request -> {err}')
