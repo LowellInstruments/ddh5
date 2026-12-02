@@ -1,2 +1,4 @@
 tqdm
 pynmeagps
+
+# careful THEIR software seems to need an old numpy 2.2

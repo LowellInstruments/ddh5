@@ -5,6 +5,8 @@ Application to download Bluetooth-enabled data loggers in fishing and research v
 ![alt text](ddh/gui/res/screenshot.png)
 
 
+For the sondes integration, see [this document](./SONDES.md)
+
 
 ## License
 

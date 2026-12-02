@@ -13,7 +13,7 @@ from utils.ddh_common import (
 
 
 
-PATH_LOCAL_SSH_PRIVATE_KEY = '/home/kaz/Downloads/id_key'
+PATH_LOCAL_SSH_PRIVATE_KEY = '/home/kaz/Downloads/id_key_ss'
 if not os.path.exists(PATH_LOCAL_SSH_PRIVATE_KEY):
     print('*** ERROR, no DDH private key found. ***')
 FOL_REMOTE_DAT_FILES = ddh_config_get_path_remote_fol_dat_files()
@@ -27,6 +27,9 @@ PATH_FOL_DL_SONDES = ddh_get_path_local_folder_dl_files_sondes()
 
 
 
+# caution: remote user pi or acbotics
+
+
 
 
 # -----------------------------------------------------------------
@@ -38,7 +41,7 @@ PATH_FOL_DL_SONDES = ddh_get_path_local_folder_dl_files_sondes()
 
 class WSS:
 
-    _CMD = "ssh -i {} pi@{} \"{}\""
+    _CMD = "ssh -i {} acbotics@{} \"{}\""
 
     def __init__(self, ip, sn, pk=PATH_LOCAL_SSH_PRIVATE_KEY):
 
@@ -53,6 +56,7 @@ class WSS:
     def _send_cmd(self, c, timeout_secs=None):
 
         self.cmd = self._CMD.format(self.pk, self.ip, c)
+        print('debug cmd:', self.cmd)
         if timeout_secs:
             self.cmd = f'timeout {timeout_secs} {self.cmd}'
         rv = sp.run(self.cmd, shell=True, stdout=sp.PIPE, stderr=sp.PIPE)
@@ -80,6 +84,16 @@ class WSS:
 
 
 
+    def wss_cmd_get_number_of_files_in_sonde(self):
+
+        # finds ONLY ONE file
+        fol_remote = FOL_REMOTE_DAT_FILES
+        c = f'find {fol_remote} -name *.dat | wc -l || echo 0'
+        p = self._send_cmd(c)
+        return p.replace('\n', '')
+
+
+
 
     def wss_cmd_pull_remote_file_dat(self, rp, p_local_dat, z_dat):
 
@@ -88,8 +102,8 @@ class WSS:
         # z: size
         pld = str(p_local_dat)
         os.makedirs(os.path.dirname(pld), exist_ok=True)
-        cy = f"rsync -avzP  -e \"ssh -i {self.pk}\" pi@{self.ip}:{rp} {pld}"
-        # print('cy', cy)
+        cy = f"rsync -avzP  -e \"ssh -i {self.pk}\" acbotics@{self.ip}:{rp} {pld}"
+        print('cy', cy)
 
         # -----------------------
         # run the rsync command
@@ -113,7 +127,6 @@ class WSS:
 
 
         # note, a timeout value of 1 is too demanding
-        got_file = False
         timeout_download = 2
         ts = time.perf_counter()
         while True:
@@ -143,13 +156,14 @@ class WSS:
 
                 # fast break
                 if int(v) == 100:
-                    got_file = True
                     break
 
             ts = time.perf_counter()
 
-        if not got_file:
-            print(f'error PULL, LOCAL file {pld} does not exist')
+
+        # be sure we have it
+        if not os.path.exists(pld) or int(os.path.getsize(pld)) != int(z_dat):
+            print(f'error PULL, LOCAL file {pld}')
             return 1
 
 

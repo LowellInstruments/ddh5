@@ -439,8 +439,12 @@ def _ddh_aws(ignore_gui):
                             os.unlink(link)
 
             except (Exception,) as ex:
+                # AWS copy EXCEPTION
                 lg.a(f'error, aws_cp -> {ex}')
                 _ddh_aws_set_state('error')
+                # prevent too many retries
+                time.sleep(30)
+                break
 
 
         # user asked for one AWS sync via GUI
@@ -449,7 +453,7 @@ def _ddh_aws(ignore_gui):
             r.delete(RD_DDH_AWS_NO_EXPIRES_SYNC_USER_REQUEST)
             r.set(RD_DDH_AWS_SYNC_PERIODIC_FLAG, value=1, ex=12*3600)
             aws_sync()
-            # todo: maybe create a aws_sync_dat_files here
+            # todo: MAYBE create a aws_sync_dat_files here
 
 
         # this displays status GUI cloud icon

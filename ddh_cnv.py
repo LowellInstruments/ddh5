@@ -2,7 +2,7 @@ import glob
 import os
 import time
 import redis
-from acsense_utils.acsense_gps import get_start_unix_time_from_gps_file
+from ddh.acsense_utils.acsense_gps import get_start_unix_time_from_gps_file
 from ddh.acsense_utils._parser.parser import Parser
 from ddh.acsense_utils.parser_gui import Parser_GUI_Tk
 from ddh.graph_draw import graph_request
@@ -52,6 +52,7 @@ DDH_BPSL = BAROMETRIC_PRESSURE_SEA_LEVEL_IN_DECIBAR
 PATH_FOL_DL_SONDES = ddh_get_path_local_folder_dl_files_sondes()
 PATH_FOL_UPLOAD = str(ddh_get_path_to_root_application_folder()) + '/upload'
 os.makedirs(PATH_FOL_UPLOAD, exist_ok=True)
+g_ls_sondes_dat_files_cnv_error = []
 
 
 
@@ -186,7 +187,6 @@ def _ddh_cnv():
         for i in range(r.llen(q)):
             _, p = r.blpop([q])
             p = p.decode()
-            bn_lid = os.path.basename(p)
             sn = ''
             dt_s = ''
             e = ''
@@ -248,6 +248,12 @@ def _ddh_cnv():
         ls_sens_dat_files = glob.glob(f'{PATH_FOL_DL_SONDES}/**/*SENS*.dat', recursive=True)
         cnv_dat = False
         for pld in ls_sens_dat_files:
+
+            # ignore bad ones we know
+            if pld in g_ls_sondes_dat_files_cnv_error:
+                continue
+
+
             bn = os.path.basename(pld).replace('.dat', '')
             # bn: SENS_32_25.dat
             ls_csv_files = glob.glob(f'{PATH_FOL_DL_SONDES}/**/{bn}*.csv', recursive=True)
@@ -259,9 +265,14 @@ def _ddh_cnv():
             pr = Parser()
             # use_int = True
             # rv = pr.parse_ac_file(fn_dat, use_int=use_int, export=True, output_dir=fol_dst)
-            parsed = {pld: pr.parse_sense_file(pld)}
-            Parser_GUI_Tk.save_csv_callback(parsed, output_dir=PATH_FOL_DL_SONDES)
-            cnv_dat = True
+            try:
+                parsed = {pld: pr.parse_sense_file(pld)}
+                Parser_GUI_Tk.save_csv_callback(parsed, output_dir=PATH_FOL_DL_SONDES)
+                cnv_dat = True
+            except (Exception, ) as ex:
+                lg.a(f'error, converting {pld} -> {ex}')
+                cnv_dat = False
+                g_ls_sondes_dat_files_cnv_error.append(pld)
 
 
             # read ACBOTICS GPS file
@@ -317,6 +328,16 @@ def main_ddh_cnv():
 
 
 if __name__ == '__main__':
+
+    # normal run
     main_ddh_cnv()
+
+    # LIX test
     # _convert_lid_file('/home/kaz/PycharmProjects/ddh/dl_files/f0-5e-cd-25-a0-3d/2699991_BIL_20260903_163804.lid')
+
+    # acbotics test
+    # pr = Parser()
+    # pld = '/home/kaz/PycharmProjects/ddh/dl_files_sondes/20251205_095628/D9/sonde3_SENS_9_1.dat'
+    # parsed = {pld: pr.parse_sense_file(pld)}
+    # Parser_GUI_Tk.save_csv_callback(parsed, output_dir=PATH_FOL_DL_SONDES)
 
