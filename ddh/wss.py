@@ -13,11 +13,15 @@ from utils.ddh_common import (
 
 
 
-PATH_LOCAL_SSH_PRIVATE_KEY = '/home/kaz/Downloads/id_key'
+# SSH key must be installed to sonde
+PATH_LOCAL_SSH_PRIVATE_KEY = '/home/kaz/Downloads/id_key_ss'
 if not os.path.exists(PATH_LOCAL_SSH_PRIVATE_KEY):
     print('*** ERROR, no DDH private key found. ***')
 FOL_REMOTE_DAT_FILES = ddh_config_get_path_remote_fol_dat_files()
 rg = 'acb:ss_gui:'
+
+# Redis keys must match the ones in
+# http://github.com/lowellinstruments/acb.git
 RD_ACB_SS_GUI_STATE = rg + 'state'
 RD_ACB_SS_GUI_UPLOAD_PROGRESS = rg + 'upload_progress'
 RD_ACB_SS_GUI_UPLOAD_FILENAME = rg + 'upload_filename'
@@ -30,15 +34,15 @@ PATH_FOL_DL_SONDES = ddh_get_path_local_folder_dl_files_sondes()
 
 
 # -----------------------------------------------------------------
-# this code pulls files from remote sonde and
-# writes Redis in remote to tell about download progress
+# this DDH code PULLS files from remote sonde +
+# writes remote Redis to tell about download progress
 # -----------------------------------------------------------------
 
 
 
 class WSS:
 
-    _CMD = "ssh -i {} pi@{} \"{}\""
+    _CMD_SSH = "ssh -i {} pi@{} \"{}\""
 
     def __init__(self, ip, sn, pk=PATH_LOCAL_SSH_PRIVATE_KEY):
 
@@ -52,7 +56,7 @@ class WSS:
 
     def _send_cmd(self, c, timeout_secs=None):
 
-        self.cmd = self._CMD.format(self.pk, self.ip, c)
+        self.cmd = self._CMD_SSH.format(self.pk, self.ip, c)
         if timeout_secs:
             self.cmd = f'timeout {timeout_secs} {self.cmd}'
         rv = sp.run(self.cmd, shell=True, stdout=sp.PIPE, stderr=sp.PIPE)
@@ -118,7 +122,7 @@ class WSS:
         ts = time.perf_counter()
         while True:
             if time.perf_counter() > ts + timeout_download:
-                # print('_cmd end')
+                # print('DDH WSS command end')
                 break
 
             # useful, this does NOT block
