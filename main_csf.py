@@ -10,6 +10,7 @@ from utils.ddh_common import ddh_get_path_to_folder_dl_files
 
 def main_csf():
     fol = str(ddh_get_path_to_folder_dl_files())
+    pathlib.Path(fol).mkdir(parents=True, exist_ok=True)
     path_need_csf = f'{fol}/.flag_need_csf'
     ls_lid = glob.glob(f'{fol}/**/*.lid', recursive=True)
     n = len(ls_lid)
